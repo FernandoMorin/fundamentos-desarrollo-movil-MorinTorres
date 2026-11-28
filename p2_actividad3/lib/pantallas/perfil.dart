@@ -1,4 +1,6 @@
+import 'package:adaptive_theme/adaptive_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:p2_actividad3/colores.dart';
 import 'package:p2_actividad3/estado.dart';
@@ -80,7 +82,8 @@ class _PerfilState extends State<Perfil> {
             ],
           ),
         ),
-        Padding(
+        MaxWidthBox(
+          maxWidth: 500,
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,6 +104,33 @@ class _PerfilState extends State<Perfil> {
                   labelText: 'Teléfono',
                   prefixIcon: Icon(Icons.phone),
                   border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 24),
+              // Apariencia
+              Text('Apariencia', style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 8),
+              SegmentedButton<AdaptiveThemeMode>(
+                segments: const [
+                  ButtonSegment(
+                    value: AdaptiveThemeMode.light,
+                    icon: Icon(Icons.light_mode),
+                    label: Text('Claro'),
+                  ),
+                  ButtonSegment(
+                    value: AdaptiveThemeMode.dark,
+                    icon: Icon(Icons.dark_mode),
+                    label: Text('Oscuro'),
+                  ),
+                  ButtonSegment(
+                    value: AdaptiveThemeMode.system,
+                    icon: Icon(Icons.brightness_auto),
+                    label: Text('Sistema'),
+                  ),
+                ],
+                selected: {AdaptiveTheme.of(context).mode},
+                onSelectionChanged: (seleccion) => setState(
+                  () => AdaptiveTheme.of(context).setThemeMode(seleccion.first),
                 ),
               ),
               const SizedBox(height: 24),

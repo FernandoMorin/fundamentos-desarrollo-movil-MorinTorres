@@ -170,9 +170,9 @@ class _UbicacionState extends State<Ubicacion> {
                   right: 16,
                   bottom: 16,
                   child: FloatingActionButton(
-                    backgroundColor: Colors.white,
+                    backgroundColor: context.tema.surface,
                     onPressed: _buscando ? null : _ubicarme,
-                    child: const Icon(Icons.my_location, color: azul),
+                    child: Icon(Icons.my_location, color: context.tema.primary),
                   ),
                 ),
               ],
@@ -186,7 +186,7 @@ class _UbicacionState extends State<Ubicacion> {
 
   Widget _panel() {
     return Container(
-      color: Colors.white,
+      color: context.tema.surface,
       padding: const EdgeInsets.all(16),
       child: SafeArea(
         top: false,

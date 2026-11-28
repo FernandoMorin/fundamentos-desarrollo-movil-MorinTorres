@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:p2_actividad3/colores.dart';
 import 'package:p2_actividad3/estado.dart';
@@ -102,72 +103,79 @@ class _LoginState extends State<Login> {
         color: azul,
         borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
       ),
-      child: Column(
-        children: [
-          Text(
-            _registrando ? 'Crear cuenta' : 'Iniciar sesión',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 24),
-          _campo(_usuario, 'Usuario', Icons.person),
-          _campo(_contrasena, 'Contraseña', Icons.lock, oculto: true),
-          if (_registrando) ...[
-            _campo(_nombre, 'Nombre', Icons.badge),
-            _campo(
-              _telefono,
-              'Teléfono',
-              Icons.phone,
-              teclado: TextInputType.phone,
-            ),
-          ],
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                _error!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.amberAccent),
+      child: MaxWidthBox(
+        maxWidth: 450,
+        child: Column(
+          children: [
+            Text(
+              _registrando ? 'Crear cuenta' : 'Iniciar sesión',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
               ),
             ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              TextButton(
-                onPressed: () => setState(() {
-                  _registrando = !_registrando;
-                  _error = null;
-                }),
-                child: Text(
-                  _registrando
-                      ? 'Ya tengo cuenta'
-                      : '¿No tienes cuenta? Regístrate',
-                  style: const TextStyle(color: Colors.white),
-                ),
-              ),
-              GestureDetector(
-                onTap: _cargando ? null : _enviar,
-                child: Container(
-                  width: 60,
-                  height: 60,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: _cargando
-                      ? const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: CircularProgressIndicator(strokeWidth: 3),
-                        )
-                      : const Icon(Icons.arrow_forward, color: azul, size: 32),
-                ),
+            const SizedBox(height: 24),
+            _campo(_usuario, 'Usuario', Icons.person),
+            _campo(_contrasena, 'Contraseña', Icons.lock, oculto: true),
+            if (_registrando) ...[
+              _campo(_nombre, 'Nombre', Icons.badge),
+              _campo(
+                _telefono,
+                'Teléfono',
+                Icons.phone,
+                teclado: TextInputType.phone,
               ),
             ],
-          ),
-        ],
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.amberAccent),
+                ),
+              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                TextButton(
+                  onPressed: () => setState(() {
+                    _registrando = !_registrando;
+                    _error = null;
+                  }),
+                  child: Text(
+                    _registrando
+                        ? 'Ya tengo cuenta'
+                        : '¿No tienes cuenta? Regístrate',
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: _cargando ? null : _enviar,
+                  child: Container(
+                    width: 60,
+                    height: 60,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: _cargando
+                        ? const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: CircularProgressIndicator(strokeWidth: 3),
+                          )
+                        : const Icon(
+                            Icons.arrow_forward,
+                            color: azul,
+                            size: 32,
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -182,7 +190,7 @@ class _LoginState extends State<Login> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.tema.surface,
         borderRadius: BorderRadius.circular(30),
       ),
       child: Row(
@@ -205,11 +213,11 @@ class _LoginState extends State<Login> {
             width: 48,
             height: 48,
             margin: const EdgeInsets.all(4),
-            decoration: const BoxDecoration(
-              color: grisClaro,
+            decoration: BoxDecoration(
+              color: context.tema.surfaceContainerHigh,
               shape: BoxShape.circle,
             ),
-            child: Icon(icono, color: Colors.grey),
+            child: Icon(icono, color: context.tema.onSurfaceVariant),
           ),
         ],
       ),

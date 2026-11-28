@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import 'package:p2_actividad3/colores.dart';
 import 'package:p2_actividad3/estado.dart';
 import 'package:p2_actividad3/foto_pizza.dart';
@@ -24,34 +25,39 @@ class CarritoPantalla extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: azulNoche,
-      child: ListenableBuilder(
-        listenable: carrito,
-        builder: (context, _) {
-          if (carrito.items.isEmpty) {
-            return const Center(
-              child: Text(
-                'Tu carrito está vacío.',
-                style: TextStyle(color: Colors.white, fontSize: 16),
-              ),
-            );
-          }
-          return Column(
-            children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.all(12),
-                  children: [for (final item in carrito.items) _renglon(item)],
+      child: MaxWidthBox(
+        maxWidth: 700,
+        child: ListenableBuilder(
+          listenable: carrito,
+          builder: (context, _) {
+            if (carrito.items.isEmpty) {
+              return const Center(
+                child: Text(
+                  'Tu carrito está vacío.',
+                  style: TextStyle(color: Colors.white, fontSize: 16),
                 ),
-              ),
-              _resumen(context),
-            ],
-          );
-        },
+              );
+            }
+            return Column(
+              children: [
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.all(12),
+                    children: [
+                      for (final item in carrito.items) _renglon(context, item),
+                    ],
+                  ),
+                ),
+                _resumen(context),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _renglon(ItemCarrito item) {
+  Widget _renglon(BuildContext context, ItemCarrito item) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
       padding: const EdgeInsets.all(6),
@@ -77,7 +83,7 @@ class CarritoPantalla extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.tema.surface,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Column(
@@ -112,15 +118,15 @@ class CarritoPantalla extends StatelessWidget {
 
   Widget _resumen(BuildContext context) {
     return Container(
-      color: Colors.white,
+      color: context.tema.surface,
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
           Expanded(
             child: Text(
               'Total: ${precio(carrito.total)}',
-              style: const TextStyle(
-                color: azul,
+              style: TextStyle(
+                color: context.tema.primary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),

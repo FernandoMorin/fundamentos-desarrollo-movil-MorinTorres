@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:showcaseview/showcaseview.dart';
 import 'package:p2_actividad3/colores.dart';
 import 'package:p2_actividad3/estado.dart';
 import 'package:p2_actividad3/pantallas/carrito.dart';
@@ -16,6 +17,31 @@ class Inicio extends StatefulWidget {
 class _InicioState extends State<Inicio> {
   int _seccion = 0;
   int _visitasPedidos = 0;
+  final _pasoBuscador = GlobalKey();
+  final _pasoCarrito = GlobalKey();
+  final _pasoPedidos = GlobalKey();
+  final _pasoPerfil = GlobalKey();
+
+  // Tutorial
+  @override
+  void initState() {
+    super.initState();
+    ShowcaseView.register();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => ShowcaseView.get().startShowCase([
+        _pasoBuscador,
+        _pasoCarrito,
+        _pasoPedidos,
+        _pasoPerfil,
+      ], delay: const Duration(milliseconds: 500)),
+    );
+  }
+
+  @override
+  void dispose() {
+    ShowcaseView.get().unregister();
+    super.dispose();
+  }
 
   void _ir(int seccion) {
     setState(() {
@@ -27,7 +53,6 @@ class _InicioState extends State<Inicio> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -37,7 +62,7 @@ class _InicioState extends State<Inicio> {
               child: IndexedStack(
                 index: _seccion,
                 children: [
-                  const Pizzas(),
+                  Pizzas(pasoBuscador: _pasoBuscador),
                   CarritoPantalla(alPedir: () => _ir(2)),
                   Pedidos(key: ValueKey(_visitasPedidos)),
                   const Perfil(),
@@ -61,15 +86,19 @@ class _InicioState extends State<Inicio> {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: grisClaro,
+              color: context.tema.surfaceContainerHigh,
               shape: BoxShape.circle,
-              border: Border.all(color: azul, width: 2),
+              border: Border.all(color: context.tema.primary, width: 2),
             ),
           ),
           const SizedBox(width: 16),
-          const Text(
+          Text(
             'PIZZERÍA',
-            style: TextStyle(color: azul, fontSize: 24, letterSpacing: 4),
+            style: TextStyle(
+              color: context.tema.primary,
+              fontSize: 24,
+              letterSpacing: 4,
+            ),
           ),
         ],
       ),
@@ -88,9 +117,26 @@ class _InicioState extends State<Inicio> {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           _boton(0, Icons.home, 'Pizzas'),
-          _boton(1, Icons.shopping_cart, 'Carrito', conContador: true),
-          _boton(2, Icons.receipt_long, 'Pedidos'),
-          _boton(3, Icons.person, 'Mi perfil'),
+          Showcase(
+            key: _pasoCarrito,
+            title: 'Tu carrito',
+            description: 'Aquí revisas tus pizzas y eliges en el mapa dónde te las llevamos.',
+            child: _boton(1, Icons.shopping_cart, 'Carrito', conContador: true),
+          ),
+          Showcase(
+            key: _pasoPedidos,
+            title: 'Tus pedidos',
+            description:
+                'Sigue el estado de tus pedidos y califícalos cuando lleguen.',
+            child: _boton(2, Icons.receipt_long, 'Pedidos'),
+          ),
+          Showcase(
+            key: _pasoPerfil,
+            title: 'Mi perfil',
+            description:
+                'Edita tus datos, cambia a modo oscuro o cierra sesión.',
+            child: _boton(3, Icons.person, 'Mi perfil'),
+          ),
         ],
       ),
     );

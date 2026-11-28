@@ -7,11 +7,15 @@ environment:
   sdk: ^3.13.2
 
 dependencies:
+  adaptive_theme: 3.7.2
   flutter:
     sdk: flutter
   flutter_map: ^8.3.2
+  flutter_rating_bar: ^4.0.1
   geolocator: ^14.1.1
   latlong2: ^0.10.1
+  responsive_framework: ^1.5.1
+  showcaseview: ^5.1.0
   supabase_flutter: ^2.18.0
 
 dev_dependencies:

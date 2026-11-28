@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:showcaseview/showcaseview.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import 'package:p2_actividad3/colores.dart';
 import 'package:p2_actividad3/estado.dart';
 import 'package:p2_actividad3/foto_pizza.dart';
 
 class Pizzas extends StatefulWidget {
-  const Pizzas({super.key});
+  const Pizzas({super.key, required this.pasoBuscador});
+
+  final GlobalKey pasoBuscador;
 
   @override
   State<Pizzas> createState() => _PizzasState();
@@ -26,18 +30,24 @@ class _PizzasState extends State<Pizzas> {
         Container(
           color: azul,
           padding: const EdgeInsets.all(16),
-          child: TextField(
-            decoration: InputDecoration(
-              hintText: 'Buscar pizza',
-              prefixIcon: const Icon(Icons.search),
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(30),
-                borderSide: BorderSide.none,
+          child: Showcase(
+            key: widget.pasoBuscador,
+            title: 'Busca tu pizza',
+            description: 'Escribe el nombre y toca una pizza para elegir tamaño y cantidad.',
+            targetBorderRadius: BorderRadius.circular(30),
+            child: TextField(
+              decoration: InputDecoration(
+                hintText: 'Buscar pizza',
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: context.tema.surface,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: BorderSide.none,
+                ),
               ),
+              onChanged: (texto) => setState(() => _busqueda = texto.trim()),
             ),
-            onChanged: (texto) => setState(() => _busqueda = texto.trim()),
           ),
         ),
         Expanded(
@@ -57,8 +67,21 @@ class _PizzasState extends State<Pizzas> {
               if (pizzas.isEmpty) {
                 return const Center(child: Text('No se encontraron pizzas.'));
               }
-              return ListView.builder(
+              final columnas = ResponsiveValue<int>(
+                context,
+                defaultValue: 1,
+                conditionalValues: const [
+                  Condition.largerThan(name: MOBILE, value: 2),
+                  Condition.largerThan(name: TABLET, value: 3),
+                ],
+              ).value;
+              return GridView.builder(
                 padding: const EdgeInsets.all(12),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columnas,
+                  mainAxisExtent: 112,
+                  crossAxisSpacing: 12,
+                ),
                 itemCount: pizzas.length,
                 itemBuilder: (context, index) => _tarjeta(pizzas[index]),
               );
@@ -76,8 +99,8 @@ class _PizzasState extends State<Pizzas> {
         margin: const EdgeInsets.symmetric(vertical: 6),
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: grisClaro,
-          border: Border.all(color: azul, width: 1.5),
+          color: context.tema.surfaceContainerHigh,
+          border: Border.all(color: context.tema.primary, width: 1.5),
           borderRadius: BorderRadius.circular(6),
         ),
         child: Row(
@@ -103,7 +126,10 @@ class _PizzasState extends State<Pizzas> {
             Text(
               'Desde\n${precio(pizza['precio_chica'])}',
               textAlign: TextAlign.right,
-              style: const TextStyle(color: azul, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: context.tema.primary,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ],
         ),
@@ -117,7 +143,6 @@ class _PizzasState extends State<Pizzas> {
     var cantidad = 1;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
       builder: (context) => StatefulBuilder(
         builder: (context, actualizar) {
           final total = (pizza['precio_$tamano'] as num) * cantidad;
@@ -129,10 +154,10 @@ class _PizzasState extends State<Pizzas> {
               children: [
                 Text(
                   pizza['nombre'],
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: azul,
+                    color: context.tema.primary,
                   ),
                 ),
                 if (pizza['descripcion'] != null) Text(pizza['descripcion']),
