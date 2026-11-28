@@ -1,0 +1,358 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{brand}{HTML}{7B2D33}
+\definecolor{nota}{HTML}{F5F0EE}
+
+\titleformat{\section}{\Large\bfseries\color{brand}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\setlist[itemize]{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\lstset{basicstyle=\ttfamily\small,frame=single,rulecolor=\color{black!20},
+  backgroundcolor=\color{nota},columns=fullflexible,breaklines=true,
+  aboveskip=6pt,belowskip=6pt}
+
+% Equivalente en cada stack
+\newcommand{\stacks}[3]{%
+  \par\smallskip\noindent
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}l X@{}}
+    Flutter & #1\\
+    Kotlin  & #2\\
+    Swift   & #3\\
+  \end{tabularx}\par\smallskip}
+
+\begin{document}
+\sloppy
+
+\begin{titlepage}
+    \centering
+
+    \vspace*{1cm}
+
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.9\textwidth]{logo_uaslp}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.9\textwidth]{logo_ingenieria}
+    \end{minipage}
+
+    \vspace{1.5cm}
+
+    {\LARGE \textbf{Apuntes de Desarrollo de Aplicaciones Móviles}\par}
+
+    \vspace{1.6cm}
+
+    \begin{center}
+        \begin{tabular}{rl}
+            \textbf{Alumno:} & Morin Torres Diego Fernando \\[0.45cm]
+            \textbf{Profesor:} & Hernández Alonso Jesús Alejandro \\[0.45cm]
+            \textbf{Materia:} & Fundamentos de Desarrollo Móvil \\[0.45cm]
+            \textbf{Grupo:} & 223902 \\[0.45cm]
+            \textbf{Fecha:} & 27/11/26 \\
+        \end{tabular}
+    \end{center}
+
+    \vfill
+\end{titlepage}
+
+%=====================================================================
+\section*{Equivalencias entre stacks}
+
+\begin{itemize}
+  \item \textbf{Flutter:} Dart + widgets. Un solo código para Android, iOS, web y escritorio.
+  \item \textbf{Android:} Kotlin + Jetpack Compose. Acceso completo al SDK de Android.
+  \item \textbf{iOS:} Swift + SwiftUI. Acceso completo a los frameworks de Apple.
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X X@{}}
+  \textbf{Concepto} & \textbf{Flutter} & \textbf{Kotlin} & \textbf{Swift}\\\hline
+  UI           & Widget            & @Composable        & View\\
+  Estado       & setState          & mutableStateOf     & @State\\
+  HTTP         & package:http      & Retrofit           & URLSession\\
+  Persistencia & SharedPreferences & DataStore          & UserDefaults\\
+  Sensores     & sensors\_plus     & SensorManager      & CoreMotion\\
+  Mapas        & google\_maps\_flutter & Maps Compose   & MapKit\\
+  Multimedia   & image\_picker, record & CameraX, MediaRecorder & AVFoundation\\
+\end{tabularx}
+\end{center}
+
+Misma función con distinto nombre. En los tres la UI es declarativa: el estado cambia y la pantalla se redibuja.
+
+%=====================================================================
+\section{Diálogos y notificaciones}
+
+Diálogo: dentro de la app, pide una decisión. Notificación: fuera de la app, avisa aunque la app esté cerrada.
+
+\begin{itemize}
+  \item \texttt{showDialog} es asíncrono y devuelve la elección del usuario.
+  \item \texttt{SnackBar}: confirmación breve, no bloquea la pantalla.
+  \item Notificación local (\texttt{flutter\_local\_notifications}): canal, título y cuerpo.
+  \item Android 13+ requiere el permiso \texttt{POST\_NOTIFICATIONS}. Se pide bajo demanda, explicando antes para qué sirve.
+  \item Permiso denegado: el aviso se queda dentro de la app como respaldo.
+\end{itemize}
+
+\begin{lstlisting}
+final ok = await showDialog<bool>(context: context, builder: (_) => AlertDialog(...));
+// Navigator.pop(context, true) devuelve la eleccion
+\end{lstlisting}
+
+\stacks{\texttt{AlertDialog}, \texttt{SnackBar}}
+       {\texttt{AlertDialog} controlado por un \texttt{Boolean} de estado, \texttt{Toast}, \texttt{NotificationManagerCompat}}
+       {\texttt{.alert(isPresented:)}, \texttt{UNUserNotificationCenter}}
+
+%=====================================================================
+\section{Input, Label y Button}
+
+Base de cualquier formulario: entrada + etiqueta + acción + validación.
+
+\begin{itemize}
+  \item \texttt{TextField} + \texttt{TextEditingController}. El controlador se crea en el \texttt{State} y se libera en \texttt{dispose()}.
+  \item Etiqueta: \texttt{labelText} en \texttt{InputDecoration}. Describe qué se espera en el campo.
+  \item Botón: \texttt{ElevatedButton} / \texttt{FilledButton}. Con \texttt{onPressed: null} queda desactivado.
+  \item Validación: \texttt{trim()} para descartar espacios vacíos. Campo vacío: mensaje de ayuda en lugar de resultado.
+\end{itemize}
+
+\stacks{\texttt{TextField} + controlador}
+       {\texttt{OutlinedTextField(value, onValueChange)}}
+       {\texttt{TextField("...", text: \$texto)}}
+
+%=====================================================================
+\section{RadioButton, CheckBox y Select}
+
+\begin{itemize}
+  \item \textbf{Radio:} una sola opción del grupo. Todo el grupo comparte una variable.
+  \item \textbf{Checkbox:} un \texttt{bool} (aceptar términos, activar una preferencia).
+  \item \textbf{Select:} un valor de una lista cerrada (\texttt{DropdownButtonFormField}).
+  \item El estado elegido se refleja siempre en pantalla.
+  \item Flutter 3.32+: los radios se agrupan con \texttt{RadioGroup}, ya no se usa \texttt{groupValue} en cada uno.
+\end{itemize}
+
+\stacks{\texttt{RadioGroup} + \texttt{RadioListTile}, \texttt{CheckboxListTile}, \texttt{DropdownButtonFormField}}
+       {\texttt{RadioButton}, \texttt{Checkbox}, \texttt{DropdownMenu}}
+       {\texttt{Picker} (\texttt{.segmented} o \texttt{.menu}), \texttt{Toggle}}
+
+%=====================================================================
+\section{Gestos}
+
+Gesto = evento + dirección + respuesta visible.
+
+\begin{itemize}
+  \item \textbf{Tap:} abrir o seleccionar.
+  \item \textbf{Doble tap:} acción rápida (like, zoom, editar).
+  \item \textbf{Long press:} menú contextual o modo de selección.
+  \item \textbf{Swipe:} la dirección sale de la velocidad del arrastre (\texttt{primaryVelocity} $>0$ hacia la derecha).
+  \item Zona táctil amplia y etiquetada para el lector de pantalla.
+\end{itemize}
+
+\stacks{\texttt{GestureDetector(onTap, onDoubleTap, onLongPress, onHorizontalDragEnd)}}
+       {\texttt{Modifier.pointerInput \{ detectTapGestures(...) \}}}
+       {\texttt{.onTapGesture}, \texttt{.onLongPressGesture}, \texttt{DragGesture}}
+
+%=====================================================================
+\section{Localización y mapas}
+
+Flujo: permiso $\rightarrow$ posición $\rightarrow$ mapa $\rightarrow$ manejo de error.
+
+\begin{itemize}
+  \item Paquetes: \texttt{geolocator} (posición) y \texttt{google\_maps\_flutter} (mapa).
+  \item Posición: latitud, longitud y \texttt{accuracy} (precisión en metros).
+  \item Mapa: centro, zoom y marcador.
+  \item Permisos: Android \texttt{ACCESS\_FINE\_LOCATION}; iOS \texttt{NSLocationWhenInUseUsageDescription} en \texttt{Info.plist}.
+  \item Google Maps necesita API key en \texttt{AndroidManifest.xml}. Alternativa sin key: \texttt{flutter\_map}.
+  \item Sin permiso, señal o key: posición de respaldo etiquetada como simulada.
+\end{itemize}
+
+\stacks{\texttt{Geolocator.getCurrentPosition()} + \texttt{GoogleMap}}
+       {\texttt{FusedLocationProviderClient} + Maps Compose}
+       {\texttt{CLLocationManager} + MapKit}
+
+%=====================================================================
+\section{Acelerómetro}
+
+Mide la aceleración en tres ejes, en m/s$^2$. En reposo y boca arriba, Z $\approx 9.8$ (gravedad).
+
+\begin{itemize}
+  \item Ejes: X lados, Y arriba/abajo, Z frente/atrás.
+  \item El sensor emite muy rápido; la UI se actualiza a $\sim$10 Hz (cada 100 ms). Throttling.
+  \item Ciclo de vida: suscripción en \texttt{initState}, cancelación en \texttt{dispose()}. Un sensor sin cancelar consume batería.
+  \item Usos: juegos, podómetro, rotación, detección de sacudidas.
+  \item Emulador sin sensor: valores simulados (0, 0, 9.8).
+\end{itemize}
+
+\begin{lstlisting}
+sub = accelerometerEventStream(samplingPeriod: Duration(milliseconds: 100))
+    .listen((e) => setState(() => ultimo = e));
+// dispose(): sub?.cancel();
+\end{lstlisting}
+
+\stacks{\texttt{sensors\_plus}}
+       {\texttt{SensorManager} + \texttt{SensorEventListener}, registro en \texttt{DisposableEffect}}
+       {\texttt{CMMotionManager} (CoreMotion)}
+
+%=====================================================================
+\section{Red, batería y vibración}
+
+Señales del dispositivo para adaptar el comportamiento de la app.
+
+\begin{itemize}
+  \item \textbf{Red} (\texttt{connectivity\_plus}): Wi-Fi, datos o sin conexión. \texttt{onConnectivityChanged} avisa en vivo; se cancela en \texttt{dispose()}.
+  \item \textbf{Batería} (\texttt{battery\_plus}): \texttt{batteryLevel} y \texttt{batteryState}, lectura única al abrir.
+  \item \textbf{Vibración} (\texttt{vibration}): comprobar \texttt{hasVibrator()} antes de vibrar.
+  \item Permisos Android: \texttt{ACCESS\_NETWORK\_STATE} y \texttt{VIBRATE}.
+  \item iOS no permite vibración arbitraria, solo feedback háptico.
+\end{itemize}
+
+\stacks{\texttt{Connectivity}, \texttt{Battery}, \texttt{Vibration}}
+       {\texttt{ConnectivityManager}, \texttt{BatteryManager}, \texttt{VibratorManager}}
+       {\texttt{NWPathMonitor}, \texttt{UIDevice.batteryLevel}, \texttt{UIImpactFeedbackGenerator}}
+
+%=====================================================================
+\section{Cámara, audio y video}
+
+Multimedia = permiso + recurso + ciclo de vida.
+
+\begin{itemize}
+  \item \textbf{Cámara:} \texttt{image\_picker} con \texttt{ImageSource.camera}.
+  \item \textbf{Audio:} grabación con \texttt{record} (\texttt{AudioRecorder}), reproducción con \texttt{audioplayers}.
+  \item \textbf{Video:} \texttt{video\_player}; con un asset local funciona sin conexión.
+  \item Permisos: \texttt{CAMERA} y \texttt{RECORD\_AUDIO}. En iOS, en \texttt{Info.plist}:
+        \texttt{NSCameraUsageDescription} y \texttt{NSMicrophoneUsageDescription}.
+  \item Foto y audio quedan en archivos temporales. Para conservarlos, copiar a un directorio propio de la app.
+  \item Liberar grabador, reproductores y controlador de video al salir: \texttt{dispose()}, \texttt{release()}, \texttt{stop()}.
+\end{itemize}
+
+\stacks{\texttt{image\_picker}, \texttt{record}, \texttt{audioplayers}, \texttt{video\_player}}
+       {CameraX / \texttt{TakePicturePreview}, \texttt{MediaRecorder}, \texttt{MediaPlayer}, Media3}
+       {\texttt{UIImagePickerController}, \texttt{AVAudioRecorder}, \texttt{AVPlayer}}
+
+%=====================================================================
+\section{Almacenamiento}
+
+Elegir almacenamiento = tamaño + sensibilidad + consultas.
+
+\begin{itemize}
+  \item \textbf{Preferencias:} clave-valor para datos pequeños (nombre, tema, ajustes).
+  \item \textbf{Archivos:} fotos, PDFs, caché (\texttt{path\_provider}).
+  \item \textbf{Base de datos:} consultas y relaciones (SQLite, Room, SwiftData).
+  \item \textbf{Secretos:} Keychain / Keystore, nunca en preferencias planas.
+  \item El dato persiste entre sesiones; guardar con la misma clave reemplaza el valor anterior.
+\end{itemize}
+
+\begin{lstlisting}
+final prefs = SharedPreferencesAsync();
+await prefs.setString('texto_guardado', texto);         // guardar
+final previo = await prefs.getString('texto_guardado'); // null si no existe
+await prefs.remove('texto_guardado');                   // borrar
+\end{lstlisting}
+
+\stacks{\texttt{shared\_preferences}}
+       {DataStore (\texttt{preferencesDataStore})}
+       {\texttt{UserDefaults}}
+
+%=====================================================================
+\section{APIs y servicios web (JSON y XML)}
+
+Una API web recibe una petición HTTP y devuelve datos. JSON es el formato habitual en móvil; XML sigue en banca y gobierno.
+
+\begin{itemize}
+  \item \textbf{Métodos:} GET lee, POST crea, PUT reemplaza, PATCH actualiza, DELETE borra.
+  \item \textbf{Códigos:} 200/201 correcto, 400/401 error del cliente, 404 no existe, 500 error del servidor.
+  \item Validar el \texttt{statusCode} antes de parsear.
+  \item \texttt{timeout} de 10 s y entrada normalizada (\texttt{trim().toLowerCase()}).
+  \item Estados visibles: carga, resultado, no encontrado, error de conexión.
+  \item Ejemplo: PokeAPI (\texttt{GET https://pokeapi.co/api/v2/pokemon/\{nombre\}}), pública y sin key.
+  \item Android: permiso \texttt{INTERNET}.
+\end{itemize}
+
+\begin{lstlisting}
+final res = await http.get(Uri.https('pokeapi.co', '/api/v2/pokemon/$nombre'))
+    .timeout(const Duration(seconds: 10));
+if (res.statusCode == 200) return Pokemon.fromJson(jsonDecode(res.body));
+if (res.statusCode == 404) throw PokemonNoEncontrado(nombre);
+\end{lstlisting}
+
+\stacks{\texttt{package:http} + \texttt{jsonDecode}; XML con \texttt{package:xml}}
+       {Retrofit + \texttt{kotlinx.serialization}; XML con \texttt{XmlPullParser}}
+       {\texttt{URLSession} + \texttt{Codable}; XML con \texttt{XMLParser}}
+
+Con XML cambia el parser, no el flujo.
+
+%=====================================================================
+\section{CRUD con Supabase}
+
+Las cuatro operaciones básicas sobre una tabla remota.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+  \textbf{Letra} & \textbf{Operación} & \textbf{Supabase}\\\hline
+  C & Crear      & \texttt{insert}\\
+  R & Leer       & \texttt{select}\\
+  U & Actualizar & \texttt{update}\\
+  D & Borrar     & \texttt{delete} (con confirmación)\\
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item Modelo con \texttt{fromJson} / \texttt{toJson} espejo de las columnas de la tabla.
+  \item Servicio con interfaz (\texttt{CancionService}) e implementación falsa en memoria para pruebas sin red.
+  \item Claves fuera del código: \texttt{--dart-define=SUPABASE\_URL=...}.
+  \item Políticas RLS abiertas solo con fines didácticos. En producción: Auth y filtro por usuario con \texttt{auth.uid()}.
+\end{itemize}
+
+%=====================================================================
+\section{Frameworks para interfaz de usuario}
+
+Definen cómo se describen las pantallas y cómo se actualizan al cambiar el estado.
+
+\begin{itemize}
+  \item \textbf{Nativos:} Kotlin + Jetpack Compose; Swift + SwiftUI.
+  \item \textbf{Multiplataforma:} Flutter, React Native, .NET MAUI, Ionic, Kotlin Multiplatform.
+  \item \textbf{Declarativo:} se describe el estado y el framework dibuja.
+  \item \textbf{Criterios:} rendimiento, ecosistema, equipo, hardware y tiempo.
+  \item UI idéntica y equipo pequeño $\rightarrow$ multiplataforma. Hardware al límite $\rightarrow$ nativo.
+\end{itemize}
+
+Ejemplo de contador (variable de estado + texto + botón que incrementa):
+
+\stacks{\texttt{StatefulWidget} + \texttt{setState(() => n++)}}
+       {\texttt{var n by remember \{ mutableIntStateOf(0) \}}}
+       {\texttt{@State private var n = 0}}
+
+%=====================================================================
+\section{Frameworks para juegos}
+
+Un motor aporta bucle de actualización, render, física, entrada, audio y escenas.
+
+\begin{itemize}
+  \item \textbf{Unity:} C\#; estándar móvil 2D/3D, tienda de assets.
+  \item \textbf{Godot:} open source y ligero; indies y educación.
+  \item \textbf{Unreal:} 3D AAA; pesado para gama media.
+  \item \textbf{Flame:} 2D en Dart dentro de Flutter; minijuegos.
+  \item 2D: Flame, Godot, SpriteKit. 3D: Unity, Unreal, SceneKit.
+  \item El movimiento se multiplica por \texttt{dt} para no depender de los FPS.
+\end{itemize}
+
+\stacks{Flame: \texttt{FlameGame} con \texttt{update(double dt)}}
+       {\texttt{SurfaceView} + \texttt{Canvas} en un hilo (o LibGDX)}
+       {SpriteKit: \texttt{SKScene} con \texttt{update(\_:)}}
+
+\end{document}
